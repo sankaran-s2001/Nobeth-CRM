@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>{% block title %}{{ page_title }} — {{ app_name }}{% endblock %}</title>
+  <link rel="icon" type="image/png" href="/static/assets/nobeth-logo-dark.png" />
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <link rel="stylesheet" href="/static/css/layout.css" />
+  <link rel="stylesheet" href="/static/css/components.css" />
+  <link rel="stylesheet" href="/static/css/pages.css" />
+</head>
+<body data-page="{{ active_nav }}" data-lms-enabled="{{ 'true' if lms_integration_enabled else 'false' }}" data-demo-mode="{{ 'true' if demo_mode else 'false' }}">
+  <div class="crm-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <a href="/dashboard" class="sidebar-brand" title="Nobeth Analytics CRM">
+        <img class="brand-logo-img" src="/static/assets/nobeth-logo-dark.png" alt="Nobeth Analytics CRM" />
+        <span class="brand-text-wrap">
+          <span class="brand-title">Nobeth Analytics</span>
+          <span class="brand-product-badge">CRM</span>
+        </span>
+      </a>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item {% if active_nav == 'dashboard' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="/leads" class="nav-item {% if active_nav == 'leads' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="10" r="3"/>
+            <path d="M7.5 17.5c1-2 2.7-3 4.5-3s3.5 1 4.5 3" stroke-linecap="round"/>
+          </svg>
+          <span>Leads</span>
+        </a>
+
+        <a href="/follow-ups" class="nav-item {% if active_nav == 'followups' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round"/>
+          </svg>
+          <span>Follow-ups</span>
+          <span id="sidebarFollowupsBadge" class="nav-badge {% if followups_due_badge == 0 %}hidden{% endif %}">{{ followups_due_badge }}</span>
+        </a>
+
+        <a href="/admissions" class="nav-item {% if active_nav == 'admissions' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M22 10 12 5 2 10l10 5 10-5z" stroke-linejoin="round"/>
+            <path d="M6 12v5c3 2.5 9 2.5 12 0v-5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Admissions</span>
+        </a>
+
+        <a href="/reports" class="nav-item {% if active_nav == 'reports' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M4 20V14M10 20V8M16 20V11M21 20H3" stroke-linecap="round"/>
+          </svg>
+          <span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/settings" class="nav-item {% if active_nav == 'settings' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      {% if demo_mode %}
+      <div class="demo-banner" role="status">
+        <span>DEMO DATA - For review and testing only</span>
+        <span class="demo-banner-sub">Isolated demo database active · Outgoing phone calls disabled</span>
+      </div>
+      {% endif %}
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" type="button" class="mobile-menu-btn" aria-label="Toggle navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div>
+            <h1 id="pageHeaderTitle" class="page-title">{{ page_title }}</h1>
+            <p id="pageHeaderSubtitle" class="page-subtitle">{{ page_subtitle }}</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          {% block topbar_cta %}
+          <button type="button" class="btn btn-primary" data-open-add-lead>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+            </svg>
+            <span>Add Lead</span>
+          </button>
+          {% endblock %}
+
+          <div class="account-menu-wrap">
+            <button id="accountMenuBtn" type="button" class="avatar-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <div id="accountDropdown" class="dropdown-menu hidden" role="menu">
+              <div class="dropdown-header">
+                <div class="dropdown-name">{{ current_user.full_name }}</div>
+                <div class="dropdown-email">{{ current_user.email }}</div>
+              </div>
+              <a href="/settings" class="dropdown-item" role="menuitem">Account &amp; Settings</a>
+              <a href="/enquiry" target="_blank" rel="noopener" class="dropdown-item" role="menuitem">Public Enquiry Form</a>
+              <button id="logoutBtn" type="button" class="dropdown-item danger" role="menuitem">Log Out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-enter">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Add / Edit Lead -->
+  <div id="leadFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="leadFormTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="leadFormTitle" class="modal-title">Add New Lead</h2>
+        <button type="button" class="icon-btn" data-close-modal="leadFormModal" aria-label="Close">✕</button>
+      </div>
+      <form id="leadForm" novalidate>
+        <input type="hidden" id="leadFormId" value="" />
+        <div class="modal-body">
+          <div id="leadFormAlert" class="form-alert error hidden"></div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="leadFullName">Full Name <span class="req">*</span></label>
+              <input id="leadFullName" name="full_name" class="input" type="text" maxlength="120" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="leadPhone">Phone Number <span class="req">*</span></label>
+              <input id="leadPhone" name="phone" class="input" type="tel" maxlength="32" placeholder="e.g. 9876543210 or +91..." required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="leadEmail">Email (Optional)</label>
+              <input id="leadEmail" name="email" class="input" type="email" maxlength="255" placeholder="name@example.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="leadCourse">Course Interest <span class="req">*</span></label>
+              <select id="leadCourse" name="course_id" class="select" required>
+                <option value="">Select course...</option>
+                {% for c in active_courses %}
+                <option value="{{ c.id }}">{{ c.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="leadSource">Lead Source <span class="req">*</span></label>
+              <select id="leadSource" name="source" class="select" required>
+                {% for src in lead_sources %}
+                <option value="{{ src }}">{{ src }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div id="leadStatusGroup" class="form-group">
+              <label class="form-label" for="leadInitialStatus">Status</label>
+              <select id="leadInitialStatus" name="status" class="select">
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Interested">Interested</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="leadPreferredTime">Preferred Contact Time</label>
+              <input id="leadPreferredTime" name="preferred_contact_time" class="input" type="text" maxlength="100" placeholder="e.g. Evenings after 6 PM" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="leadSourceDetails">Source Details</label>
+              <input id="leadSourceDetails" name="source_details" class="input" type="text" maxlength="255" placeholder="Campaign, referral name, etc." />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="leadMessage">Additional Message</label>
+              <textarea id="leadMessage" name="message" class="textarea" maxlength="2000" placeholder="Background, questions, or goals..."></textarea>
+            </div>
+            <div id="leadInitialNoteGroup" class="form-group full">
+              <label class="form-label" for="leadInitialNote">Initial Staff Note (Optional)</label>
+              <textarea id="leadInitialNote" name="initial_note" class="textarea" maxlength="2000"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="leadFormModal">Cancel</button>
+          <button id="leadFormSubmit" type="submit" class="btn btn-primary">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Manual Call & Log Outcome -->
+  <div id="callModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="callModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="callModalTitle" class="modal-title">Call &amp; Log Outcome</h2>
+        <button type="button" class="icon-btn" data-close-modal="callModal" aria-label="Close">✕</button>
+      </div>
+      <form id="callForm" novalidate>
+        <input type="hidden" id="callLeadId" value="" />
+        <input type="hidden" id="callIdempotencyKey" value="" />
+        <div class="modal-body">
+          <div id="callFormAlert" class="form-alert error hidden"></div>
+          <div class="form-alert warning" id="callPhoneBanner">
+            <div><strong id="callLeadNameDisplay">Lead</strong> — <span id="callPhoneDisplay"></span></div>
+            <div class="mt-2" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <a id="callTelAnchor" href="#" class="btn btn-outline btn-sm">Open Phone App (tel:)</a>
+              <span class="text-muted" style="font-size:12px;">Calls are manual; record the actual result below.</span>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="callOutcome">Call Outcome <span class="req">*</span></label>
+              <select id="callOutcome" class="select" required>
+                {% for out in call_outcomes %}
+                <option value="{{ out }}">{{ out }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="callDateTime">Call Date &amp; Time ({{ timezone }})</label>
+              <input id="callDateTime" class="input" type="datetime-local" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="callNotes">Call Notes</label>
+              <textarea id="callNotes" class="textarea" maxlength="2000" placeholder="Summary of conversation..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="callNextFollowupDate">Schedule Next Follow-up (Optional)</label>
+              <input id="callNextFollowupDate" class="input" type="date" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="callNextFollowupTime">Follow-up Time</label>
+              <input id="callNextFollowupTime" class="input" type="time" value="10:30" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="callModal">Cancel</button>
+          <button id="callFormSubmit" type="submit" class="btn btn-primary">Save Call Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Add / Edit Note -->
+  <div id="noteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="noteModalTitle" class="modal-title">Add Note</h2>
+        <button type="button" class="icon-btn" data-close-modal="noteModal" aria-label="Close">✕</button>
+      </div>
+      <form id="noteForm" novalidate>
+        <input type="hidden" id="noteLeadId" value="" />
+        <input type="hidden" id="noteActivityId" value="" />
+        <input type="hidden" id="noteIdempotencyKey" value="" />
+        <div class="modal-body">
+          <div id="noteFormAlert" class="form-alert error hidden"></div>
+          <div class="form-group">
+            <label class="form-label" for="noteBody">Note <span class="req">*</span></label>
+            <textarea id="noteBody" class="textarea" maxlength="3000" rows="4" required placeholder="Record conversation details, questions, or requirements..."></textarea>
+          </div>
+          <div id="noteEditReasonGroup" class="form-group mt-3 hidden">
+            <label class="form-label" for="noteEditReason">Correction Reason (Optional)</label>
+            <input id="noteEditReason" class="input" type="text" maxlength="255" placeholder="Why was this note updated?" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="noteModal">Cancel</button>
+          <button id="noteFormSubmit" type="submit" class="btn btn-primary">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Schedule / Reschedule Follow-up -->
+  <div id="followupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="followupModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="followupModalTitle" class="modal-title">Schedule Follow-up</h2>
+        <button type="button" class="icon-btn" data-close-modal="followupModal" aria-label="Close">✕</button>
+      </div>
+      <form id="followupForm" novalidate>
+        <input type="hidden" id="followupId" value="" />
+        <input type="hidden" id="followupLeadId" value="" />
+        <div class="modal-body">
+          <div id="followupFormAlert" class="form-alert error hidden"></div>
+          <div class="form-grid">
+            <div id="followupLeadSelectGroup" class="form-group full hidden">
+              <label class="form-label" for="followupLeadSelect">Lead <span class="req">*</span></label>
+              <select id="followupLeadSelect" class="select"></select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="followupTitle">Purpose <span class="req">*</span></label>
+              <input id="followupTitle" class="input" type="text" maxlength="200" required placeholder="e.g. Call back to confirm admission batch" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="followupDate">Due Date ({{ timezone }}) <span class="req">*</span></label>
+              <input id="followupDate" class="input" type="date" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="followupTime">Due Time <span class="req">*</span></label>
+              <input id="followupTime" class="input" type="time" value="10:30" required />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="followupNotes">Notes (Optional)</label>
+              <textarea id="followupNotes" class="textarea" maxlength="2000"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="followupModal">Cancel</button>
+          <button id="followupFormSubmit" type="submit" class="btn btn-primary">Save Follow-up</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Cancel Follow-up -->
+  <div id="cancelFollowupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cancelFollowupTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="cancelFollowupTitle" class="modal-title">Cancel Follow-up</h2>
+        <button type="button" class="icon-btn" data-close-modal="cancelFollowupModal" aria-label="Close">✕</button>
+      </div>
+      <form id="cancelFollowupForm" novalidate>
+        <input type="hidden" id="cancelFollowupId" value="" />
+        <div class="modal-body">
+          <div id="cancelFollowupAlert" class="form-alert error hidden"></div>
+          <div class="form-group">
+            <label class="form-label" for="cancelFollowupReason">Cancellation Reason <span class="req">*</span></label>
+            <textarea id="cancelFollowupReason" class="textarea" maxlength="500" required placeholder="e.g. Prospect asked to postpone until next month"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="cancelFollowupModal">Back</button>
+          <button id="cancelFollowupSubmit" type="submit" class="btn btn-danger">Confirm Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Change Status / Mark Lost -->
+  <div id="statusModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="statusModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="statusModalTitle" class="modal-title">Update Lead Status</h2>
+        <button type="button" class="icon-btn" data-close-modal="statusModal" aria-label="Close">✕</button>
+      </div>
+      <form id="statusForm" novalidate>
+        <input type="hidden" id="statusLeadId" value="" />
+        <div class="modal-body">
+          <div id="statusFormAlert" class="form-alert error hidden"></div>
+          <div class="form-group">
+            <label class="form-label" for="statusSelect">Pipeline Status <span class="req">*</span></label>
+            <select id="statusSelect" class="select" required>
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Interested">Interested</option>
+              <option value="Lost">Lost</option>
+            </select>
+            <span class="text-muted mt-1" style="font-size:12px;">To mark a lead as Enrolled, use the Convert to Admission action.</span>
+          </div>
+          <div class="form-group mt-3">
+            <label class="form-label" for="statusReason">Reason / Context <span id="statusReasonReq" class="req hidden">*</span></label>
+            <textarea id="statusReason" class="textarea" maxlength="500" placeholder="Required when marking a lead Lost; optional for reopening or status notes."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="statusModal">Cancel</button>
+          <button id="statusFormSubmit" type="submit" class="btn btn-primary">Update Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Convert Lead to Admission -->
+  <div id="convertModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="convertModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="convertModalTitle" class="modal-title">Convert to Admission</h2>
+        <button type="button" class="icon-btn" data-close-modal="convertModal" aria-label="Close">✕</button>
+      </div>
+      <form id="convertForm" novalidate>
+        <input type="hidden" id="convertLeadId" value="" />
+        <div class="modal-body">
+          <div id="convertFormAlert" class="form-alert error hidden"></div>
+          <div class="form-alert warning">
+            Converting <strong id="convertLeadNameDisplay">Lead</strong> will create an official Admission record, mark the lead as <strong>Enrolled</strong>, and close open follow-ups.
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="convertCourse">Confirmed Course <span class="req">*</span></label>
+              <select id="convertCourse" class="select" required>
+                {% for c in active_courses %}
+                <option value="{{ c.id }}">{{ c.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="convertAdmissionDate">Admission Date <span class="req">*</span></label>
+              <input id="convertAdmissionDate" class="input" type="date" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="convertEmail">Student Email (recommended for LMS)</label>
+              <input id="convertEmail" class="input" type="email" maxlength="255" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="convertNotes">Admission Notes</label>
+              <textarea id="convertNotes" class="textarea" maxlength="2000" placeholder="Batch details, LMS onboarding notes..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="convertModal">Cancel</button>
+          <button id="convertFormSubmit" type="submit" class="btn btn-success">Confirm Admission</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Confirmation Dialog -->
+  <div id="confirmDialogModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmDialogTitle">
+    <div class="modal-dialog" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 id="confirmDialogTitle" class="modal-title">Confirm Action</h2>
+        <button type="button" class="icon-btn" data-close-modal="confirmDialogModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDialogMessage" class="text-secondary"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="confirmDialogModal">Cancel</button>
+        <button id="confirmDialogOk" type="button" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/js/app.js"></script>
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>
+

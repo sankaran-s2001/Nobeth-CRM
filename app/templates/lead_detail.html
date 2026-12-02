@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="leadDetailRoot" data-lead-id="{{ lead_id }}">
+  <div class="mb-3" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+    <a href="/leads" class="btn btn-outline btn-sm">&larr; Back to Leads</a>
+    <div id="detailActionBar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button id="detailCallBtn" type="button" class="btn btn-outline btn-sm">Call &amp; Log</button>
+      <button id="detailNoteBtn" type="button" class="btn btn-outline btn-sm">Add Note</button>
+      <button id="detailFollowupBtn" type="button" class="btn btn-outline btn-sm">Set Follow-up</button>
+      <button id="detailStatusBtn" type="button" class="btn btn-outline btn-sm">Change Status</button>
+      <button id="detailEditBtn" type="button" class="btn btn-outline btn-sm">Edit Lead</button>
+      <button id="detailConvertBtn" type="button" class="btn btn-success btn-sm">Convert to Admission</button>
+      <button id="detailArchiveBtn" type="button" class="btn btn-danger-outline btn-sm">Archive</button>
+    </div>
+  </div>
+
+  <div id="detailDuplicateAlert" class="form-alert warning hidden"></div>
+  <div id="detailArchivedAlert" class="form-alert warning hidden"></div>
+
+  <div class="detail-grid">
+    <!-- Left Column: Lead Details & Follow-ups -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Lead Information</h2>
+          <span id="detailStatusBadge" class="badge badge-new">{{ lead.status }}</span>
+        </div>
+        <div class="card-body">
+          <div id="detailInfoKv" class="kv-list"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Follow-ups</h2>
+          <button id="detailScheduleFuBtn" type="button" class="btn btn-soft btn-sm">+ Schedule</button>
+        </div>
+        <div id="detailFollowupsList" class="card-body">
+          <div class="loading-state">Loading follow-ups...</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Notes & Chronological Activity Timeline -->
+    <section class="card">
+      <div class="card-header">
+        <div class="tabs-bar" style="margin-top:0;border-bottom:none;">
+          <button id="detailTabAll" type="button" class="tab-btn active">Activity Timeline</button>
+          <button id="detailTabNotes" type="button" class="tab-btn">Notes</button>
+          <button id="detailTabCalls" type="button" class="tab-btn">Call History</button>
+        </div>
+        <select id="detailActivityOrder" class="select" style="width:auto;" aria-label="Activity sort order">
+          <option value="desc">Newest First</option>
+          <option value="asc">Oldest First</option>
+        </select>
+      </div>
+      <div id="detailTimelineBody" class="card-body">
+        <div class="loading-state">Loading activity timeline...</div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="/static/js/leads.js"></script>
+{% endblock %}
+

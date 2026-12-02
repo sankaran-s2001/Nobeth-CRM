@@ -1,0 +1,40 @@
+services:
+  # Single-service FastAPI + SQLite deployment for Nobeth Analytics CRM
+  # IMPORTANT: Attach a persistent disk mounted at /var/data before storing real customer records.
+  # For a FREE-TIER mentor review preview (no persistent disk), create a Free Web Service in Render UI with:
+  #   APP_ENV=staging, DEMO_MODE=true, DATA_DIR=data/demo, DATABASE_PATH=data/demo/nobeth_crm_demo.db,
+  #   BACKUP_DIR=data/demo/backups, COOKIE_SECURE=true, SESSION_SECRET_KEY=<generated 32+ char secret>
+  - type: web
+    name: nobeth-analytics-crm
+    runtime: python
+    plan: starter
+    numInstances: 1
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1"
+    healthCheckPath: /api/health
+    disk:
+      name: nobeth-crm-data
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DEMO_MODE
+        value: "false"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DATA_DIR
+        value: /var/data
+      - key: DATABASE_PATH
+        value: /var/data/nobeth_crm.db
+      - key: BACKUP_DIR
+        value: /var/data/backups
+      - key: TIMEZONE
+        value: Asia/Kolkata
+      - key: SESSION_SECRET_KEY
+        generateValue: true
+      - key: LMS_INTEGRATION_ENABLED
+        value: "false"
+

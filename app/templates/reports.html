@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card mb-4">
+  <div class="filter-toolbar">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div id="reportPeriodPills" class="filter-pills" role="group" aria-label="Reporting period">
+        <button type="button" class="filter-pill active" data-period="all_time">All Time</button>
+        <button type="button" class="filter-pill" data-period="this_month">This Month</button>
+        <button type="button" class="filter-pill" data-period="last_30_days">Last 30 Days</button>
+        <button type="button" class="filter-pill" data-period="custom">Custom Range</button>
+      </div>
+
+      <div id="reportCustomRange" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input id="reportStartDate" class="input" type="date" style="width:auto;" aria-label="Report start date" />
+        <span>to</span>
+        <input id="reportEndDate" class="input" type="date" style="width:auto;" aria-label="Report end date" />
+        <button id="reportApplyCustomBtn" type="button" class="btn btn-primary btn-sm">Apply</button>
+      </div>
+    </div>
+
+    <div id="reportPeriodNote" class="text-secondary" style="font-size:12.5px;"></div>
+    <div id="reportErrorBanner" class="form-alert error hidden" style="margin-bottom:0;"></div>
+  </div>
+</section>
+
+<section class="report-kpi-grid" aria-label="Report Metrics">
+  <div class="report-mini-card">
+    <div class="text-muted" style="font-size:12.5px;">Total Leads</div>
+    <div id="repTotalLeads" class="kpi-value">—</div>
+  </div>
+  <div class="report-mini-card">
+    <div class="text-muted" style="font-size:12.5px;">Enrolled Leads</div>
+    <div id="repEnrolled" class="kpi-value text-success">—</div>
+  </div>
+  <div class="report-mini-card">
+    <div class="text-muted" style="font-size:12.5px;">Conversion Rate</div>
+    <div id="repConversion" class="kpi-value" style="color:var(--brand-primary);">—</div>
+  </div>
+  <div class="report-mini-card">
+    <div class="text-muted" style="font-size:12.5px;">Follow-ups Due (Current)</div>
+    <div id="repFollowupsDue" class="kpi-value">—</div>
+  </div>
+  <div class="report-mini-card">
+    <div class="text-muted" style="font-size:12.5px;">New</div>
+    <div id="repNew" class="kpi-value" style="font-size:22px;">—</div>
+  </div>
+  <div class="report-mini-card">
+    <div class="text-muted" style="font-size:12.5px;">Contacted</div>
+    <div id="repContacted" class="kpi-value" style="font-size:22px;">—</div>
+  </div>
+  <div class="report-mini-card">
+    <div class="text-muted" style="font-size:12.5px;">Interested</div>
+    <div id="repInterested" class="kpi-value" style="font-size:22px;">—</div>
+  </div>
+  <div class="report-mini-card">
+    <div class="text-muted" style="font-size:12.5px;">Lost</div>
+    <div id="repLost" class="kpi-value text-danger" style="font-size:22px;">—</div>
+  </div>
+</section>
+
+<section class="report-split">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Course-wise Breakdown</h2>
+    </div>
+    <div class="card-body">
+      <div id="repCourseBars" class="mb-4"></div>
+      <div class="table-wrap">
+        <table class="crm-table">
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Leads</th>
+              <th>Enrolled</th>
+              <th>Conv. Rate</th>
+            </tr>
+          </thead>
+          <tbody id="repCourseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Lead Source Breakdown</h2>
+    </div>
+    <div class="card-body">
+      <div id="repSourceBars" class="mb-4"></div>
+      <div class="table-wrap">
+        <table class="crm-table">
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Leads</th>
+              <th>Enrolled</th>
+              <th>Conv. Rate</th>
+            </tr>
+          </thead>
+          <tbody id="repSourceTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="/static/js/reports.js"></script>
+{% endblock %}
+

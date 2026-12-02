@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Sign In — {{ app_name }}</title>
+  <link rel="icon" type="image/png" href="/static/assets/nobeth-logo-dark.png" />
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <link rel="stylesheet" href="/static/css/components.css" />
+  <link rel="stylesheet" href="/static/css/pages.css" />
+</head>
+<body>
+  <main class="standalone-page">
+    <section class="standalone-card" aria-labelledby="loginHeading">
+      <div class="standalone-brand">
+        <img class="brand-logo-img standalone" src="/static/assets/nobeth-logo-dark.png" alt="Nobeth Analytics CRM" />
+        <div class="brand-text-wrap">
+          <div class="brand-title standalone">Nobeth Analytics</div>
+          <div class="brand-subtitle-row">
+            <span class="brand-product-badge">CRM</span>
+            <span class="brand-sub-muted">Admissions &amp; Lead Management</span>
+          </div>
+        </div>
+      </div>
+
+      {% if demo_mode %}
+      <div class="form-alert warning" role="status">
+        <strong>DEMO DATA - For review and testing only</strong><br />
+        <span style="font-size:12px;">Running against the isolated demo SQLite database.</span>
+      </div>
+      {% endif %}
+
+      <h1 id="loginHeading" style="font-size:21px;font-weight:700;margin-bottom:6px;">Staff Sign In</h1>
+      <p class="text-secondary mb-4" style="font-size:13px;">Sign in with your authorized Nobeth Analytics staff account.</p>
+
+      {% if not has_admin %}
+      <div class="form-alert warning">
+        No administrator account is provisioned yet. Run <code>python -m app.cli create-admin</code> in the project terminal to create the primary staff account.
+      </div>
+      {% endif %}
+
+      <div id="loginAlert" class="form-alert error hidden"></div>
+
+      <form id="loginForm" data-next-url="{{ next_url }}" novalidate>
+        <div class="form-group mb-3">
+          <label class="form-label" for="loginEmail">Email Address</label>
+          <input id="loginEmail" name="email" class="input" type="email" autocomplete="email" required placeholder="admin@nobethanalytics.com" />
+        </div>
+
+        <div class="form-group mb-4">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" class="input" type="password" autocomplete="current-password" required />
+        </div>
+
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;">Sign In to CRM</button>
+      </form>
+
+      <div class="mt-4" style="text-align:center;font-size:12.5px;color:var(--text-muted);">
+        Prospective student? <a href="/enquiry">Submit an admission enquiry</a>
+      </div>
+    </section>
+  </main>
+  <script src="/static/js/login.js"></script>
+</body>
+</html>
+

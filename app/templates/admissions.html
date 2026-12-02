@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <div class="filter-toolbar">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div class="filter-inputs-row" style="grid-template-columns:1.5fr 1fr 1fr auto;flex:1;">
+        <div class="input-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m21 21-4.3-4.3" stroke-linecap="round"/>
+          </svg>
+          <input id="admSearch" class="input" type="search" placeholder="Search student, code, phone, email..." aria-label="Search admissions" />
+        </div>
+
+        <select id="admCourseFilter" class="select" aria-label="Filter by course">
+          <option value="">All Courses</option>
+          {% for c in courses %}
+          <option value="{{ c.id }}">{{ c.title }}</option>
+          {% endfor %}
+        </select>
+
+        <select id="admLmsFilter" class="select" aria-label="Filter by LMS status">
+          <option value="">All LMS Handoff States</option>
+          <option value="Ready for Handoff">Ready for Handoff</option>
+          <option value="Exported">Exported</option>
+          <option value="Manually Transferred">Manually Transferred</option>
+          <option value="Synced">Synced (API)</option>
+          <option value="Failed">Failed</option>
+        </select>
+
+        <button id="admClearFilters" type="button" class="btn btn-outline btn-sm">Clear</button>
+      </div>
+    </div>
+
+    <div id="lmsModeNotice" class="form-alert warning" style="margin-bottom:0;">
+      {% if lms_integration_enabled %}
+      <strong>LMS API Sync Enabled:</strong> Admissions can synchronize directly to the verified Nobeth LMS endpoints, or be exported manually.
+      {% else %}
+      <strong>Manual LMS Handoff Mode:</strong> Export admitted student records as CSV or JSON, create their student account in Nobeth LMS, and record the actual LMS Student ID to confirm transfer.
+      {% endif %}
+    </div>
+  </div>
+
+  <div id="admErrorBanner" class="form-alert error hidden" style="margin:14px 20px 0;"></div>
+
+  <div class="table-wrap" style="padding:0 12px;">
+    <table class="crm-table admissions-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Contact</th>
+          <th>Admission Date</th>
+          <th>LMS Handoff</th>
+          <th>LMS Ref</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="admissionsTableBody">
+        <tr><td colspan="8" class="loading-state">Loading admissions...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="admissionsEmptyState" class="empty-state hidden">
+    <h3>No confirmed admissions yet</h3>
+    <p>Convert an interested lead via the Admissions conversion workflow to create your first admission record.</p>
+    <a href="/leads" class="btn btn-primary btn-sm">View Leads</a>
+  </div>
+
+  <div id="admissionsPagination" class="pagination-bar hidden">
+    <span id="admissionsPageInfo"></span>
+    <div class="pagination-controls">
+      <button id="admissionsPrevPage" type="button" class="btn btn-outline btn-sm">Previous</button>
+      <button id="admissionsNextPage" type="button" class="btn btn-outline btn-sm">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- Modal: Manual LMS Handoff Confirmation -->
+<div id="lmsConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lmsConfirmTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="lmsConfirmTitle" class="modal-title">Confirm Manual LMS Account Creation</h2>
+      <button type="button" class="icon-btn" data-close-modal="lmsConfirmModal" aria-label="Close">✕</button>
+    </div>
+    <form id="lmsConfirmForm" novalidate>
+      <input type="hidden" id="lmsConfirmAdmissionId" value="" />
+      <div class="modal-body">
+        <div id="lmsConfirmAlert" class="form-alert error hidden"></div>
+        <p class="text-secondary mb-3" style="font-size:13px;">
+          Enter the student reference or ID returned by Nobeth LMS after manually creating <strong id="lmsConfirmStudentName"></strong>'s account.
+        </p>
+        <div class="form-group mb-3">
+          <label class="form-label" for="lmsStudentRefInput">LMS Student ID / Reference <span class="req">*</span></label>
+          <input id="lmsStudentRefInput" class="input" type="text" maxlength="120" required placeholder="e.g. LMS-STU-1042 or user ObjectId" />
+        </div>
+        <div class="form-group mb-3">
+          <label class="form-label" for="lmsEnrollmentRefInput">LMS Enrollment ID (Optional)</label>
+          <input id="lmsEnrollmentRefInput" class="input" type="text" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lmsConfirmNotes">Handoff Notes (Optional)</label>
+          <textarea id="lmsConfirmNotes" class="textarea" maxlength="500"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="lmsConfirmModal">Cancel</button>
+        <button id="lmsConfirmSubmit" type="submit" class="btn btn-success">Save Confirmation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: LMS Handoff Logs -->
+<div id="lmsLogsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lmsLogsTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="lmsLogsTitle" class="modal-title">LMS Handoff History</h2>
+      <button type="button" class="icon-btn" data-close-modal="lmsLogsModal" aria-label="Close">✕</button>
+    </div>
+    <div id="lmsLogsBody" class="modal-body"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close-modal="lmsLogsModal">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="/static/js/admissions.js"></script>
+{% endblock %}
+

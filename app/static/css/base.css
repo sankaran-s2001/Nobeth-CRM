@@ -1,0 +1,206 @@
+/* Nobeth Analytics CRM - Official Dark-Teal Design Tokens & Base Styles */
+
+:root {
+  --brand-primary: #0a3039;
+  --brand-primary-hover: #123f49;
+  --brand-secondary: #1b5863;
+  --brand-soft: #eaf2f3;
+  --brand-subtle: #f4f8f8;
+  --brand-gradient: linear-gradient(135deg, #0a3039 0%, #174a54 100%);
+  --brand-gradient-hover: linear-gradient(135deg, #123f49 0%, #1b5863 100%);
+  --focus-ring: rgba(10, 48, 57, 0.22);
+
+  --bg-canvas: #f5f8f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f6;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --bg-glass-strong: rgba(255, 255, 255, 0.94);
+
+  --text-primary: #17272c;
+  --text-secondary: #586a70;
+  --text-muted: #76888e;
+
+  --border-light: #dfe7e9;
+  --border-medium: #c9d6d9;
+  --border-glass: rgba(10, 48, 57, 0.09);
+
+  /* Semantic Status Colors (visually distinct from brand accent) */
+  --status-new-bg: #eef2f4;
+  --status-new-fg: #475569;
+  --status-contacted-bg: #e8f3f8;
+  --status-contacted-fg: #1d5f7a;
+  --status-interested-bg: #e0eff1;
+  --status-interested-fg: #0a3039;
+  --status-enrolled-bg: #e7f6ec;
+  --status-enrolled-fg: #16834a;
+  --status-lost-bg: #fceaea;
+  --status-lost-fg: #c03939;
+
+  --danger: #c03939;
+  --danger-soft: #fceaea;
+  --warning: #b56a00;
+  --warning-soft: #fff3d9;
+  --success: #16834a;
+  --success-soft: #e7f6ec;
+  --info: #286b86;
+  --info-soft: #e8f3f8;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(10, 48, 57, 0.04);
+  --shadow-sm: 0 4px 14px rgba(10, 48, 57, 0.06);
+  --shadow-md: 0 14px 34px rgba(10, 48, 57, 0.12);
+  --shadow-brand: 0 6px 16px rgba(10, 48, 57, 0.22);
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sidebar-width: 264px;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #c0cfd2 transparent;
+  background-color: #f3f7f8;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: #f3f7f8;
+  background-image: linear-gradient(160deg, #f6f9fa 0%, #eaf2f3 100%);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c5d3d6;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9fb4b9;
+}
+
+a {
+  color: var(--brand-secondary);
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+a:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.text-muted { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+.text-danger { color: var(--danger); }
+.text-success { color: var(--success); }
+
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeIn 280ms var(--ease-smooth) both;
+  transition: opacity 110ms var(--ease-smooth), transform 110ms var(--ease-smooth);
+  will-change: opacity, transform;
+}
+
+body.nav-leaving .page-enter {
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <div class="filter-toolbar">
+    <div class="filter-pills" id="leadsStatusPills" role="group" aria-label="Status filters">
+      <button type="button" class="filter-pill active" data-status="">All</button>
+      {% for st in lead_statuses %}
+      <button type="button" class="filter-pill" data-status="{{ st }}">{{ st }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="filter-inputs-row">
+      <div class="input-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3" stroke-linecap="round"/>
+        </svg>
+        <input id="leadsSearch" class="input" type="search" placeholder="Search name, phone, email..." aria-label="Search leads" />
+      </div>
+
+      <select id="leadsCourseFilter" class="select" aria-label="Filter by course">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+        <option value="{{ c.id }}">{{ c.title }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="leadsSourceFilter" class="select" aria-label="Filter by source">
+        <option value="">All Sources</option>
+        {% for src in lead_sources %}
+        <option value="{{ src }}">{{ src }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="leadsFollowupFilter" class="select" aria-label="Filter by follow-up state">
+        <option value="">All Follow-ups</option>
+        <option value="due">Due &amp; Overdue</option>
+        <option value="overdue">Overdue</option>
+        <option value="due_today">Due Today</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="none">No Follow-up</option>
+      </select>
+
+      <select id="leadsArchivedFilter" class="select" aria-label="Archive filter">
+        <option value="active">Active Leads</option>
+        <option value="archived">Archived Only</option>
+        <option value="all">Active + Archived</option>
+      </select>
+
+      <button id="leadsClearFilters" type="button" class="btn btn-outline btn-sm">Clear Filters</button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--text-secondary);">
+      <span>Created Date Range:</span>
+      <input id="leadsDateFrom" class="input" type="date" style="width:auto;" aria-label="From date" />
+      <span>to</span>
+      <input id="leadsDateTo" class="input" type="date" style="width:auto;" aria-label="To date" />
+    </div>
+  </div>
+
+  <div id="leadsErrorBanner" class="form-alert error hidden" style="margin:14px 20px 0;"></div>
+
+  <div class="table-wrap" style="padding: 0 12px;">
+    <table class="crm-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Course Interest</th>
+          <th>Source</th>
+          <th>Status</th>
+          <th>Next Follow-up</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="leadsTableBody">
+        <tr><td colspan="8" class="loading-state">Loading leads...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="leadsEmptyState" class="empty-state hidden">
+    <h3>No matching leads</h3>
+    <p>Try adjusting your search or filter criteria, or add a new lead.</p>
+    <button type="button" class="btn btn-primary btn-sm" data-open-add-lead>+ Add Lead</button>
+  </div>
+
+  <div id="leadsPagination" class="pagination-bar hidden">
+    <span id="leadsPageInfo"></span>
+    <div class="pagination-controls">
+      <button id="leadsPrevPage" type="button" class="btn btn-outline btn-sm">Previous</button>
+      <button id="leadsNextPage" type="button" class="btn btn-outline btn-sm">Next</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="/static/js/leads.js"></script>
+{% endblock %}
+

@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="kpi-grid" aria-label="Admissions Summary">
+  <div class="kpi-card kpi-leads">
+    <span class="kpi-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </span>
+    <div>
+      <div class="kpi-label">Total Leads</div>
+      <div id="kpiTotalLeads" class="kpi-value">—</div>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-due">
+    <span class="kpi-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <div>
+      <div class="kpi-label">Follow-ups Due</div>
+      <div id="kpiFollowupsDue" class="kpi-value">—</div>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-enrolled">
+    <span class="kpi-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M22 10 12 5 2 10l10 5 10-5z"/>
+        <path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/>
+      </svg>
+    </span>
+    <div>
+      <div class="kpi-label">Enrolled</div>
+      <div id="kpiEnrolled" class="kpi-value">—</div>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-rate">
+    <span class="kpi-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <div>
+      <div class="kpi-label">Conversion Rate</div>
+      <div id="kpiConversionRate" class="kpi-value">—</div>
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-split">
+  <!-- Left Card: Recent Leads -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Leads</h2>
+      <div class="recent-controls">
+        <div class="input-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m21 21-4.3-4.3" stroke-linecap="round"/>
+          </svg>
+          <input id="dashSearchInput" class="input" type="search" placeholder="Search lead..." aria-label="Search recent leads" />
+        </div>
+        <button id="dashFilterToggleBtn" type="button" class="icon-btn" title="Filter leads" aria-expanded="false" aria-label="Filter leads">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="dashFilterBar" class="recent-filter-bar hidden">
+      <select id="dashFilterStatus" class="select" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        {% for st in lead_statuses %}
+        <option value="{{ st }}">{{ st }}</option>
+        {% endfor %}
+      </select>
+      <select id="dashFilterCourse" class="select" aria-label="Filter by course">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+        <option value="{{ c.id }}">{{ c.title }}</option>
+        {% endfor %}
+      </select>
+      <select id="dashFilterFollowup" class="select" aria-label="Filter by follow-up">
+        <option value="">All Follow-ups</option>
+        <option value="due">Overdue &amp; Due Today</option>
+        <option value="overdue">Overdue Only</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="none">No Follow-up Set</option>
+      </select>
+      <button id="dashClearFiltersBtn" type="button" class="btn btn-outline btn-sm">Clear Filters</button>
+    </div>
+
+    <div id="dashTableWrap" class="table-wrap">
+      <table class="crm-table">
+        <thead>
+          <tr>
+            <th style="width:36px;"></th>
+            <th>Name</th>
+            <th>Course Interest</th>
+            <th>Status</th>
+            <th>Next Follow-up</th>
+            <th style="width:46px;"></th>
+          </tr>
+        </thead>
+        <tbody id="dashLeadsBody">
+          <tr>
+            <td colspan="6" class="loading-state">Loading recent leads...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="dashEmptyState" class="empty-state hidden">
+      <h3>No leads found</h3>
+      <p>Add a prospective student manually or share the public enquiry form to start managing admissions.</p>
+      <button type="button" class="btn btn-primary btn-sm" data-open-add-lead>+ Add Lead</button>
+    </div>
+
+    <div id="dashPagination" class="pagination-bar hidden">
+      <span id="dashPageInfo"></span>
+      <div class="pagination-controls">
+        <button id="dashPrevPage" type="button" class="btn btn-outline btn-sm">Previous</button>
+        <button id="dashNextPage" type="button" class="btn btn-outline btn-sm">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Card: Selected Lead Profile Panel -->
+  <aside class="card profile-panel" aria-label="Selected Lead Profile">
+    <div id="dashProfileEmpty" class="empty-state">
+      <h3>Select a lead</h3>
+      <p>Choose any lead from the Recent Leads list to view contact details, notes, activity history, and quick actions.</p>
+    </div>
+
+    <div id="dashProfileContent" class="hidden">
+      <div class="profile-header">
+        <div class="profile-identity">
+          <div id="profAvatar" class="lead-avatar">A</div>
+          <div>
+            <div id="profName" class="profile-name">Lead Name</div>
+            <div class="profile-contact">
+              <span class="profile-contact-item">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span id="profPhone"></span>
+              </span>
+              <span class="profile-contact-item">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                <span id="profEmail"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-menu-wrap">
+          <button id="profMoreBtn" type="button" class="icon-btn" aria-haspopup="true" aria-expanded="false" aria-label="Lead actions">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+          <div id="profMoreMenu" class="action-popover hidden" role="menu">
+            <a id="profFullDetailsLink" href="#" class="dropdown-item">View Full Details</a>
+            <button id="profEditBtn" type="button" class="dropdown-item">Edit Lead</button>
+            <button id="profStatusBtn" type="button" class="dropdown-item">Change Status</button>
+            <button id="profConvertBtn" type="button" class="dropdown-item">Convert to Admission</button>
+            <button id="profArchiveBtn" type="button" class="dropdown-item danger">Archive Lead</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="profDuplicateBanner" class="form-alert warning mt-3 hidden"></div>
+
+      <div class="profile-meta-list">
+        <div class="profile-meta-row">
+          <span class="profile-meta-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg>
+            Course Interest
+          </span>
+          <span id="profCourseBadge" class="badge badge-course">Course</span>
+        </div>
+        <div class="profile-meta-row">
+          <span class="profile-meta-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+            Status
+          </span>
+          <span id="profStatusBadge" class="badge badge-new">New</span>
+        </div>
+        <div class="profile-meta-row">
+          <span class="profile-meta-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            Next Follow-up
+          </span>
+          <span id="profNextFollowup" style="font-weight:600;font-size:13px;">—</span>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button id="tabNotesBtn" type="button" class="tab-btn active" role="tab" aria-selected="true">Notes</button>
+        <button id="tabActivityBtn" type="button" class="tab-btn" role="tab" aria-selected="false">Activity</button>
+      </div>
+
+      <div id="tabNotesPanel" class="tab-panel" role="tabpanel"></div>
+      <div id="tabActivityPanel" class="tab-panel hidden" role="tabpanel"></div>
+
+      <div class="profile-actions-row">
+        <button id="profCallBtn" type="button" class="btn btn-outline btn-sm">Call</button>
+        <button id="profAddNoteBtn" type="button" class="btn btn-outline btn-sm">Add Note</button>
+        <button id="profSetFollowupBtn" type="button" class="btn btn-outline btn-sm">Set Follow-up</button>
+      </div>
+    </div>
+  </aside>
+</section>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
+
